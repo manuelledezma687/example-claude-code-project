@@ -1,0 +1,47 @@
+Issue Type,Summary,Priority,Labels,Test Type,Description,Action,Data,Expected Result
+Test,TC-AUTH-001 · Registro exitoso con email verificado,High,AUTH,Manual,Precondición: El usuario no tiene cuenta. El backend confirma email como verificado.,Ir a http://localhost:3000/es/register,,
+,,,,,,"Ingresar nombre completo, email nuevo, contraseña ≥ 8 caracteres, confirmar contraseña (igual)",,
+,,,,,,Clic en botón de registro,,Redirige a /es/dashboard
+Test,TC-AUTH-002 · Registro exitoso con email pendiente de verificación,High,AUTH,Manual,Precondición: El usuario no tiene cuenta. El backend requiere verificación de email.,Ir a /es/register,,
+,,,,,,"Completar todos los campos correctamente (nombre, email nuevo, contraseña, confirmar contraseña)",,
+,,,,,,Clic en registrarse,,Se muestra aviso de verificación pendiente (no redirige al dashboard)
+Test,TC-AUTH-003 · Registro con email ya registrado,High,AUTH,Manual,"Precondición: El email estudiante@qa.com ya existe en el sistema.",Ir a /es/register,,
+,,,,,,Ingresar datos válidos,Email: estudiante@qa.com,
+,,,,,,Clic en registrarse,,Mensaje de error indicando que el email ya está en uso
+Test,TC-AUTH-004 · Registro con contraseña menor a 8 caracteres,Medium,AUTH,Manual,Precondición: Ninguna.,Ir a /es/register,,
+,,,,,,Ingresar contraseña con 7 caracteres,Contraseña: Test123,
+,,,,,,Clic en registrarse,,Error de validación: contraseña debe tener mínimo 8 caracteres
+Test,TC-AUTH-005 · Registro con contraseñas que no coinciden,Medium,AUTH,Manual,Precondición: Ninguna.,Ir a /es/register,,
+,,,,,,Ingresar contraseña y confirmar contraseña diferente,Contraseña: Test1234! / Confirmar: Test9999!,
+,,,,,,Clic en registrarse,,Error de validación: las contraseñas no coinciden
+Test,TC-AUTH-006 · Registro con campos obligatorios vacíos,Medium,AUTH,Manual,Precondición: Ninguna.,Ir a /es/register,,
+,,,,,,Dejar todos los campos en blanco,,
+,,,,,,Clic en registrarse,,"Errores de validación en todos los campos obligatorios; no se envía el formulario"
+Test,TC-AUTH-007 · Login exitoso como estudiante,High,AUTH,Manual,"Precondición: Usuario estudiante@qa.com / QaTest2024! existe con rol student.",Ir a /es/login,,
+,,,,,,Ingresar credenciales,"Email: estudiante@qa.com / Contraseña: QaTest2024!",
+,,,,,,Clic en el botón login (data-testid=login-btn),,Redirige a /es/dashboard
+Test,TC-AUTH-008 · Login exitoso como admin,High,AUTH,Manual,"Precondición: Usuario admin@qa.com / QaAdmin2024! existe con rol admin.",Ir a /es/login,,
+,,,,,,Ingresar credenciales,"Email: admin@qa.com / Contraseña: QaAdmin2024!",
+,,,,,,Clic en login,,Redirige a /es/admin
+Test,TC-AUTH-009 · Login con credenciales incorrectas,High,AUTH,Manual,Precondición: Ninguna.,Ir a /es/login,,
+,,,,,,Ingresar email válido con contraseña incorrecta,"Email: estudiante@qa.com / Contraseña: ContraseñaInvalida999",
+,,,,,,Clic en login,,"Mensaje ""Email o contraseña incorrectos."" visible en pantalla"
+Test,TC-AUTH-010 · Login con error de conexión al servidor,High,AUTH,Manual,"Precondición: Backend no disponible (apagar servidor o simular red caída).",Ir a /es/login,,
+,,,,,,Ingresar credenciales válidas,"Email: estudiante@qa.com / Contraseña: QaTest2024!",
+,,,,,,Clic en login,,"Mensaje ""No se puede conectar al servidor."" visible en pantalla"
+Test,TC-AUTH-011 · Spinner activo durante redirección post-login,Medium,AUTH,Manual,"Precondición: Usuario estudiante@qa.com con credenciales correctas.",Ir a /es/login,,
+,,,,,,Ingresar credenciales válidas,"Email: estudiante@qa.com / Contraseña: QaTest2024!",
+,,,,,,Observar la UI inmediatamente tras hacer clic en login,,"El spinner permanece visible durante la redirección; no hay flash del formulario de login"
+Test,TC-AUTH-012 · Login con campos vacíos,Medium,AUTH,Manual,Precondición: Ninguna.,Ir a /es/login,,
+,,,,,,Dejar email y contraseña en blanco,,
+,,,,,,Clic en login,,"Validación impide el envío; se muestran errores en los campos vacíos"
+Test,TC-AUTH-013 · Solicitud de reset de contraseña exitosa,High,AUTH,Manual,"Precondición: Email estudiante@qa.com registrado en el sistema.",Ir a /es/recovery,,
+,,,,,,Ingresar email,Email: estudiante@qa.com,
+,,,,,,Confirmar solicitud,,"Mensaje de confirmación de envío de email; el correo llega con enlace de reset"
+Test,TC-AUTH-014 · Solicitud de reset con email no registrado,Medium,AUTH,Manual,Precondición: Ninguna.,Ir a /es/recovery,,
+,,,,,,Ingresar email no registrado,Email: noexiste@qa.com,
+,,,,,,Confirmar solicitud,,"El sistema no revela si el email existe o no (respuesta genérica por seguridad) o muestra error"
+Test,TC-AUTH-015 · Acceso con enlace de reset expirado,High,AUTH,Manual,"Precondición: Se generó un enlace de reset que ya superó su tiempo de validez.",Ir a /es/reset-password?token=[token-expirado],,Mensaje de error indicando que el enlace ha expirado o no es válido
+Test,TC-AUTH-016 · Reset de contraseña exitoso,High,AUTH,Manual,"Precondición: Se tiene un enlace de reset válido (no expirado).",Acceder a /es/reset-password?token=[token-válido],,
+,,,,,,"Ingresar nueva contraseña ≥ 8 caracteres y confirmarla","Nueva contraseña: NuevoQaTest2024! / Confirmar: NuevoQaTest2024!",
+,,,,,,Confirmar reset,,"Contraseña actualizada; redirige a /es/login o muestra mensaje de éxito"

@@ -1,0 +1,148 @@
+Issue Type,Summary,Priority,Labels,Test Type,Gherkin Def
+Test,"TC-COURSE-001 · Visualizar catálogo sin estar logueado",High,COURSE,Cucumber,"Scenario: TC-COURSE-001 · Visualizar catálogo sin estar logueado
+  Given el usuario no está autenticado
+  When navega a ""http://localhost:3000/es/courses""
+  Then ve la lista de cursos con título, nivel e imagen
+  And no se muestran errores de página"
+Test,"TC-COURSE-002 · Ver detalle de curso gratuito sin login",High,COURSE,Cucumber,"Scenario: TC-COURSE-002 · Ver detalle de curso gratuito sin login
+  Given el usuario no está autenticado
+  And existe al menos un curso con access_type ""free""
+  When navega a ""/es/courses"" y hace clic en un curso gratuito
+  Then ve la página de detalle con título, instructor, número de lecciones, alumnos inscritos y valoración media
+  And el temario completo es visible
+  And aparece el botón ""Inscribirse gratis"" con data-testid ""course-enroll-btn"""
+Test,"TC-COURSE-003 · Ver detalle de curso de pago sin login",High,COURSE,Cucumber,"Scenario: TC-COURSE-003 · Ver detalle de curso de pago sin login
+  Given el usuario no está autenticado
+  And existe al menos un curso con access_type ""paid""
+  When navega a ""/es/courses"" y hace clic en un curso de pago
+  Then aparece el botón ""Comprar — €XX"" con el precio del curso
+  And NO aparece el botón ""Inscribirse gratis"""
+Test,"TC-COURSE-004 · Temario visible sin estar inscrito",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-004 · Temario visible sin estar inscrito
+  Given el usuario puede estar o no autenticado
+  When navega a la página de detalle de cualquier curso
+  Then las secciones y nombres de las lecciones son visibles
+  And no se requiere inscripción para ver el índice de contenidos"
+Test,"TC-COURSE-005 · Botón Continuar curso visible para usuario inscrito",High,COURSE,Cucumber,"Scenario: TC-COURSE-005 · Botón Continuar curso visible para usuario inscrito
+  Given el usuario está autenticado como ""inscrito@qa.com"" con cursos activos
+  When navega a la página de detalle de un curso en el que está inscrito
+  Then aparece el botón ""Continuar curso"" con data-testid ""course-continue-btn""
+  And NO aparece el botón ""Inscribirse gratis""
+  And NO aparece el botón ""Comprar"""
+Test,"TC-COURSE-006 · Botón Inscribirse gratis para no inscrito en curso gratuito",High,COURSE,Cucumber,"Scenario: TC-COURSE-006 · Botón Inscribirse gratis para no inscrito en curso gratuito
+  Given el usuario está autenticado como ""estudiante@qa.com"" sin cursos activos
+  And existe un curso gratuito
+  When navega a la página de detalle del curso gratuito
+  Then aparece el botón ""Inscribirse gratis"" con data-testid ""course-enroll-btn""
+  And NO aparece el botón ""Continuar curso"""
+Test,"TC-COURSE-007 · Botón Comprar para no inscrito en curso de pago",High,COURSE,Cucumber,"Scenario: TC-COURSE-007 · Botón Comprar para no inscrito en curso de pago
+  Given el usuario está autenticado como ""estudiante@qa.com""
+  And existe un curso de pago
+  When navega a la página de detalle del curso de pago
+  Then aparece el botón ""Comprar — €XX"" con el precio
+  And NO aparece el botón ""Inscribirse gratis""
+  And NO aparece el botón ""Continuar curso"""
+Test,"TC-COURSE-008 · API devuelve is_enrolled correcto según token",High,COURSE,Cucumber,"Scenario: TC-COURSE-008 · API devuelve is_enrolled correcto según token
+  Given el usuario está autenticado y el backend está disponible
+  When navega a la página de detalle de un curso en el que está inscrito
+  Then la respuesta de ""GET /v1/courses/[slug]"" contiene el campo ""is_enrolled"" con valor ""true""
+  And la UI muestra el botón ""Continuar curso"""
+Test,"TC-COURSE-009 · Inscripción exitosa a curso gratuito",High,COURSE,Cucumber,"Scenario: TC-COURSE-009 · Inscripción exitosa a curso gratuito
+  Given el usuario está autenticado como ""estudiante@qa.com""
+  And existe un curso gratuito en el que NO está inscrito
+  When hace clic en el botón ""Inscribirse gratis"" con data-testid ""course-enroll-btn""
+  Then se ejecuta ""POST /v1/courses/{id}/enroll"" con respuesta exitosa
+  And aparece el mensaje de confirmación de inscripción
+  And aparece el enlace ""Empezar ahora""
+  And el botón cambia a ""Continuar curso"""
+Test,"TC-COURSE-010 · Usuario no logueado intenta inscribirse",High,COURSE,Cucumber,"Scenario: TC-COURSE-010 · Usuario no logueado intenta inscribirse
+  Given el usuario no está autenticado
+  When navega a la página de detalle de un curso gratuito
+  And hace clic en el botón ""Inscribirse gratis""
+  Then es redirigido a ""/es/login"""
+Test,"TC-COURSE-011 · Reinscripción con API 400 already enrolled como éxito silencioso",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-011 · Reinscripción con API 400 already enrolled como éxito silencioso
+  Given el usuario está autenticado y ya inscrito en el curso
+  When se fuerza una segunda solicitud ""POST /v1/courses/{id}/enroll"" para el mismo curso
+  Then el endpoint devuelve código ""400 already""
+  And la UI trata el error como éxito silencioso sin mostrar mensaje de error
+  And el botón muestra ""Continuar curso"""
+Test,"TC-COURSE-012 · Inscripción persiste en sessionStorage",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-012 · Inscripción persiste en sessionStorage
+  Given el usuario se acaba de inscribir correctamente en un curso con slug [slug]
+  When revisa Application > Session Storage en DevTools
+  Then existe la clave ""enrolled_[slug]"" con valor que confirma la inscripción activa"
+Test,"TC-COURSE-013 · Acceder a primera lección tras inscribirse",High,COURSE,Cucumber,"Scenario: TC-COURSE-013 · Acceder a primera lección tras inscribirse
+  Given el usuario está recién inscrito en el curso
+  When hace clic en el enlace ""Empezar ahora""
+  Then se carga la primera lección del curso
+  And el contenido (video o PDF) es visible
+  And no se muestran errores de página"
+Test,"TC-COURSE-014 · Lección con video (YouTube / Vimeo / MP4)",High,COURSE,Cucumber,"Scenario: TC-COURSE-014 · Lección con video
+  Given el usuario está inscrito en el curso
+  And la lección tiene contenido de tipo video
+  When navega a la página de la lección con video
+  Then el reproductor o iframe carga correctamente
+  And el video puede reproducirse sin errores"
+Test,"TC-COURSE-015 · Lección con PDF",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-015 · Lección con PDF
+  Given el usuario está inscrito en el curso
+  And existe una lección de tipo PDF
+  When navega a la página de la lección con PDF
+  Then el PDF se muestra mediante visor embebido o enlace de descarga funcional
+  And no se muestran errores"
+Test,"TC-COURSE-016 · Usuario no logueado intenta acceder directamente a una lección",High,COURSE,Cucumber,"Scenario: TC-COURSE-016 · Usuario no logueado intenta acceder a una lección
+  Given el usuario no está autenticado
+  And conoce la URL de una lección del curso
+  When navega directamente a ""/es/courses/[slug]/lessons/[lessonSlug]""
+  Then es redirigido a ""/es/login""
+  And el contenido de la lección no se muestra"
+Test,"TC-COURSE-017 · Usuario logueado no inscrito intenta acceder a una lección",High,COURSE,Cucumber,"Scenario: TC-COURSE-017 · Usuario logueado no inscrito intenta acceder a una lección
+  Given el usuario está autenticado como ""estudiante@qa.com""
+  And el usuario NO está inscrito en el curso
+  When navega directamente a ""/es/courses/[slug]/lessons/[lessonSlug]""
+  Then se muestra un mensaje de acceso denegado o redirige al detalle del curso
+  And el contenido de la lección no se muestra"
+Test,"TC-COURSE-018 · Chatbot de asistencia disponible en página de lección",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-018 · Chatbot disponible en página de lección
+  Given el usuario está inscrito en el curso
+  When navega a la página de una lección
+  Then el widget del chatbot de asistencia está visible
+  And el chatbot puede abrirse e interactuarse con él"
+Test,"TC-COURSE-019 · Marcar lección como completada",High,COURSE,Cucumber,"Scenario: TC-COURSE-019 · Marcar lección como completada
+  Given el usuario está inscrito en el curso
+  And está en una lección que NO ha sido completada aún
+  When hace clic en el botón ""Marcar como completada""
+  Then el icono de la lección en el sidebar cambia a completado
+  And el porcentaje de progreso del curso aumenta correctamente"
+Test,"TC-COURSE-020 · Porcentaje de progreso visible y correcto",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-020 · Porcentaje de progreso visible y correcto
+  Given el usuario está inscrito en el curso
+  And tiene al menos una lección completada
+  When navega a la página de una lección
+  Then ve el porcentaje de progreso del curso
+  And el valor es coherente con el número de lecciones completadas sobre el total"
+Test,"TC-COURSE-021 · Progreso guardado en sessionStorage",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-021 · Progreso guardado en sessionStorage
+  Given el usuario acaba de marcar una lección como completada en el curso con slug [slug]
+  When revisa Application > Session Storage en DevTools
+  Then existe la clave ""progress_[slug]""
+  And su valor refleja correctamente las lecciones completadas"
+Test,"TC-COURSE-022 · Sidebar colapsable en página de lección",Low,COURSE,Cucumber,"Scenario: TC-COURSE-022 · Sidebar colapsable en página de lección
+  Given el usuario está en la página de una lección con el sidebar visible
+  When hace clic en el botón para colapsar el sidebar
+  Then el sidebar se oculta y el contenido de la lección ocupa más espacio horizontal
+  And al hacer clic de nuevo en el botón el sidebar reaparece"
+Test,"TC-COURSE-023 · Reseña bloqueada hasta completar el 100% del curso",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-023 · Reseña bloqueada hasta completar el 100% del curso
+  Given el usuario está inscrito en el curso
+  And su progreso es menor al 100%
+  When navega a la sección de reseñas del curso
+  Then se muestra el mensaje indicando que debe completar el 100% para dejar una reseña
+  And el formulario de reseña no está disponible"
+Test,"TC-COURSE-024 · Dejar reseña al completar el 100% del curso",High,COURSE,Cucumber,"Scenario: TC-COURSE-024 · Dejar reseña al completar el 100% del curso
+  Given el usuario está inscrito en el curso
+  And su progreso es igual al 100%
+  When navega a la sección de reseñas del curso
+  And selecciona una valoración de estrellas
+  And escribe un comentario
+  And hace clic en enviar reseña
+  Then la reseña es publicada correctamente
+  And es visible en la página del curso"
+Test,"TC-COURSE-025 · Solo una reseña por usuario por curso",Medium,COURSE,Cucumber,"Scenario: TC-COURSE-025 · Solo una reseña por usuario por curso
+  Given el usuario ya publicó una reseña para el curso
+  When navega a la sección de reseñas del mismo curso
+  Then no aparece el formulario para nueva reseña
+  And se muestra su reseña publicada con opción de eliminarla"
